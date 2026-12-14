@@ -1,0 +1,66 @@
+
+name: Password Evaluator CI/CD
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+
+  test:
+    name: Run Python Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run unit tests
+        run: |
+          python -m unittest discover \
+            -s tests \
+            -v
+
+  package:
+    name: Package Application
+    needs: test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Create distribution directory
+        run: |
+          mkdir -p dist/password-strength-evaluator
+          cp password_checker.py dist/password-strength-evaluator/
+          cp requirements.txt dist/password-strength-evaluator/
+          cp README.md dist/password-strength-evaluator/
+
+      - name: Create ZIP artifact
+        run: |
+          cd dist
+          zip -r password-strength-evaluator.zip \
+            password-strength-evaluator
+
+      - name: Upload application artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: password-strength-evaluator
+          path: dist/password-strength-evaluator.zip
+          retention-days: 30
