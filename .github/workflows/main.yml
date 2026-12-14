@@ -1,5 +1,5 @@
 
-name: Password Evaluator CI/CD
+name: Password Strength Evaluator CI/CD
 
 on:
   push:
